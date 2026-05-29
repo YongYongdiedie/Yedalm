@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>비행기 새 피하기 게임</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
+    body{
+        overflow:hidden;
+        background:skyblue;
+        font-family:Arial, sans-serif;
+    }
+
+    #game{
+        width:100vw;
+        height:100vh;
+        position:relative;
+        overflow:hidden;
+        background:linear-gradient(skyblue, white);
+    }
+
+    /* 비행기 */
+    #plane{
+        position:absolute;
+        bottom:40px;
+        left:50%;
+        transform:translateX(-50%);
+        font-size:60px;
+        transition:0.05s;
+    }
+
+    /* 새 */
+    .bird{
+        position:absolute;
+        top:-60px;
+        font-size:45px;
+    }
+
+    /* 점수 */
+    #score{
+        position:absolute;
+        top:15px;
+        left:15px;
+        font-size:28px;
+        font-weight:bold;
+        color:white;
+        text-shadow:2px 2px 5px black;
+    }
+
+    /* 게임오버 */
+    #gameOver{
+        position:absolute;
+        width:100%;
+        height:100%;
+        display:none;
+        justify-content:center;
+        align-items:center;
+        flex-direction:column;
+        background:rgba(0,0,0,0.5);
+        color:white;
+        font-size:40px;
+        z-index:10;
+    }
+
+    #restartBtn{
+        margin-top:20px;
+        padding:12px 24px;
+        font-size:24px;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="score">점수 : 0</div>
+
+    <div id="plane">✈️</div>
+
+    <div id="gameOver">
+        <div>💥 게임 오버 💥</div>
+        <button id="restartBtn">다시 시작</button>
+    </div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const plane = document.getElementById("plane");
+const scoreText = document.getElementById("score");
+const gameOverScreen = document.getElementById("gameOver");
+const restartBtn = document.getElementById("restartBtn");
+
+let planeX = window.innerWidth / 2 - 30;
+let score = 0;
+let gameRunning = true;
+
+plane.style.left = planeX + "px";
+
+/* 비행기 움직이기 */
+document.addEventListener("keydown", (e)=>{
+
+    if(!gameRunning) return;
+
+    if(e.key === "ArrowLeft"){
+        planeX -= 30;
+    }
+
+    if(e.key === "ArrowRight"){
+        planeX += 30;
+    }
+
+    /* 화면 밖 못나가게 */
+    if(planeX < 0) planeX = 0;
+    if(planeX > window.innerWidth - 60){
+        planeX = window.innerWidth - 60;
+    }
+
+    plane.style.left = planeX + "px";
+});
+
+
+/* 새 생성 */
+function createBird(){
+
+    if(!gameRunning) return;
+
+    const bird = document.createElement("div");
+    bird.classList.add("bird");
+
+    bird.innerHTML = "🐦";
+
+    let birdX = Math.random() * (window.innerWidth - 50);
+
+    bird.style.left = birdX + "px";
+
+    game.appendChild(bird);
+
+    let birdY = -50;
+
+    const fall = setInterval(()=>{
+
+        if(!gameRunning){
+            clearInterval(fall);
+            return;
+        }
+
+        birdY += 5;
+        bird.style.top = birdY + "px";
+
+        /* 충돌 체크 */
+        const planeRect = plane.getBoundingClientRect();
+        const birdRect = bird.getBoundingClientRect();
+
+        if(
+            birdRect.left < planeRect.right &&
+            birdRect.right > planeRect.left &&
+            birdRect.top < planeRect.bottom &&
+            birdRect.bottom > planeRect.top
+        ){
+
+            /* 터지는 효과 */
+            plane.innerHTML = "💥";
+
+            gameRunning = false;
+
+            gameOverScreen.style.display = "flex";
+
+            clearInterval(fall);
+        }
+
+        /* 화면 아래로 가면 제거 + 점수 */
+        if(birdY > window.innerHeight){
+
+            bird.remove();
+
+            clearInterval(fall);
+
+            score++;
+            scoreText.innerHTML = "점수 : " + score;
+        }
+
+    }, 20);
+}
+
+/* 새 계속 생성 */
+setInterval(createBird, 1000);
+
+
+/* 다시 시작 */
+restartBtn.addEventListener("click", ()=>{
+    location.reload();
+});
+
+</script>
+
+</body>
+</html>
